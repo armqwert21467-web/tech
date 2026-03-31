@@ -1,0 +1,831 @@
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ระบบวันลาและปฏิทิน</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #0f1226;
+  color: white;
+  margin: 0;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100vh; /* บังคับความสูงเท่าหน้าจอ */
+  overflow: hidden; /* ซ่อน Scrollbar หลัก */
+}
+
+.page-container {
+    width: 100%;
+    max-width: 95%; /* ขยายความกว้างเพื่อให้แสดงผล 3 คอลัมน์ได้สวยงาม */
+    height: 100%; /* ใช้ความสูงเต็มพื้นที่ */
+    display: flex;
+    flex-direction: column;
+}
+
+h1 {
+  text-align: center;
+  color: #a855f7;
+  text-shadow: 0 0 10px rgba(168, 85, 247, 0.5);
+  margin-bottom: 20px;
+}
+
+.header-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    margin-bottom: 20px;
+    background: rgba(255, 255, 255, 0.05);
+    padding: 15px;
+    border-radius: 12px;
+    border: 1px solid #333;
+}
+
+.month-label {
+    font-size: 1.5rem;
+    color: #e9d5ff;
+    font-weight: bold;
+}
+
+button {
+  padding: 8px 16px;
+  border-radius: 6px;
+  border: none;
+  background: #9333ea;
+  color: white;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: all 0.2s;
+}
+
+button:hover {
+  background: #7e22ce;
+  transform: translateY(-2px);
+}
+
+button.secondary {
+    background: #4b5563;
+}
+button.secondary:hover {
+    background: #374151;
+}
+
+/* ===== Calendar Grid ===== */
+.calendar-container {
+    width: 100%;
+    max-width: 1100px;
+}
+
+.weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    font-weight: bold;
+    color: #c084fc;
+    margin-bottom: 10px;
+    padding: 0 10px;
+}
+
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 10px;
+}
+
+.day {
+  background: #1a1f3c;
+  border-radius: 8px;
+  padding: 10px;
+  height: 120px; /* กำหนดความสูงคงที่เพื่อให้ตารางมีขนาดเท่ากัน */
+  min-height: 80px; /* ลดความสูงขั้นต่ำเพื่อให้พอดีจอ */
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.2s;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+.day:hover {
+    background: #2e355b;
+    border-color: #a855f7;
+    transform: scale(1.05); /* ลูกเล่นขยายเมื่อเอาเมาส์ชี้ */
+    box-shadow: 0 5px 15px rgba(168, 85, 247, 0.3);
+    z-index: 5;
+}
+
+.day:active {
+    transform: scale(0.95); /* ลูกเล่นหดลงเมื่อกด */
+}
+
+.day.empty {
+    background: transparent;
+    cursor: default;
+}
+
+.day.today {
+    border: 1px solid #a855f7;
+    box-shadow: 0 0 10px rgba(168, 85, 247, 0.3);
+}
+
+/* ===== Weekend & Holiday ===== */
+.day.weekend {
+    border: 2px solid #ef4444; /* Red border for weekends */
+    background: rgba(239, 68, 68, 0.05);
+}
+
+.holiday-text {
+    font-size: 0.7rem;
+    color: #fbbf24;
+    margin-top: auto;
+    text-align: center;
+    width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.day-number {
+  font-weight: bold;
+  color: #fff;
+  margin-bottom: 5px;
+}
+
+/* ===== Leave Badge ===== */
+.leave-badge {
+    font-size: 0.75rem;
+    padding: 3px 6px;
+    border-radius: 4px;
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.type-sick { background-color: #ef4444; }
+.type-personal { background-color: #f59e0b; }
+.type-vacation { background-color: #10b981; }
+
+/* ===== Modal ===== */
+.modal-overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.7);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+    backdrop-filter: blur(5px);
+}
+
+.modal {
+    background: #1a1f3c;
+    padding: 25px;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 400px;
+    border: 1px solid #7c3aed;
+    box-shadow: 0 0 20px rgba(124, 58, 237, 0.4);
+}
+
+.modal h2 {
+    color: #e9d5ff;
+    margin-top: 0;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    color: #c084fc;
+}
+
+.form-group input, .form-group select, .form-group textarea {
+    width: 100%;
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid #4b5563;
+    background: #0f1226;
+    color: white;
+    font-family: inherit;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.btn-delete {
+    background-color: #dc2626;
+    margin-right: auto;
+}
+.btn-delete:hover { background-color: #b91c1c; }
+
+/* ===== Layout Changes ===== */
+.content-wrapper {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    flex: 1; /* ยืดให้เต็มพื้นที่ที่เหลือ */
+    overflow: hidden; /* ห้ามล้น */
+    padding-bottom: 10px;
+}
+.calendar-section {
+    flex: 1;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto; /* ให้เลื่อนได้ถ้าจอเล็กมาก */
+}
+/* Sidebar สำหรับสรุปข้อมูลด้านซ้าย */
+.left-sidebar {
+    width: 300px;
+    flex-shrink: 0;
+    background: #1a1f3c;
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid #7c3aed;
+    box-shadow: 0 0 10px rgba(124, 58, 237, 0.2);
+    height: fit-content;
+    max-height: 85vh;
+    height: 100%; /* เต็มความสูง */
+    overflow-y: auto;
+}
+.right-sidebar {
+    width: 320px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    height: 100%; /* เต็มความสูง */
+    overflow-y: auto;
+}
+.form-section {
+    width: 100%;
+    background: #1a1f3c;
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid #7c3aed;
+    box-shadow: 0 0 10px rgba(124, 58, 237, 0.2);
+    flex-shrink: 0;
+}
+.stats-section {
+    width: 100%;
+    background: #1a1f3c;
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid #7c3aed;
+    box-shadow: 0 0 10px rgba(124, 58, 237, 0.2);
+    max-height: 60vh;
+    flex: 1; /* ยืดให้เต็มพื้นที่ที่เหลือใน Sidebar ขวา */
+    overflow-y: auto;
+    min-height: 200px;
+}
+.day.selected {
+    border: 2px solid #fff !important;
+    background: rgba(168, 85, 247, 0.4) !important;
+}
+
+.summary-list { list-style: none; padding: 0; }
+.summary-list li {
+    padding: 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    display: flex;
+    justify-content: space-between;
+}
+
+/* Stats Card & Progress Bar */
+.stat-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(168, 85, 247, 0.2);
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 10px;
+}
+
+.stat-name {
+    color: #c084fc;
+    font-weight: bold;
+    margin-bottom: 8px;
+    font-size: 0.95rem;
+}
+
+.stat-row {
+    font-size: 0.8rem;
+    color: #ccc;
+    margin-bottom: 8px;
+}
+
+/* List of leaves in sidebar */
+.leave-item-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255,255,255,0.05);
+    padding: 8px;
+    border-radius: 6px;
+    margin-bottom: 5px;
+    font-size: 0.9rem;
+}
+.btn-mini-delete {
+    background: #ef4444; color: white; border: none; padding: 2px 6px; border-radius: 4px; cursor: pointer; font-size: 0.8rem; margin-left: 5px;
+}
+.stat-row-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 4px;
+}
+.progress-bar-container {
+    background-color: rgba(0,0,0,0.3);
+    border-radius: 5px;
+    overflow: hidden;
+    height: 10px;
+}
+.progress-bar { height: 100%; border-radius: 5px; transition: width 0.5s ease-in-out; }
+.progress-sick { background-color: #ef4444; }
+.progress-vacation { background-color: #10b981; }
+</style>
+</head>
+
+<body>
+
+    <div class="page-container">
+        <h1>📅 ระบบวันลาและปฏิทิน</h1>
+
+        <div class="content-wrapper">
+            <!-- สรุปการลาอยู่ด้านซ้ายมือ -->
+            <div class="left-sidebar">
+                <h2 style="color: #e9d5ff; margin-top:0; text-align: center;">📊 สรุปภาพรวม</h2>
+                <div style="margin-bottom: 20px;">
+                    <h3 style="color: #c084fc; border-bottom: 1px solid #333; padding-bottom: 5px;">📅 เดือนนี้</h3>
+                    <ul class="summary-list" id="summaryList"></ul>
+                </div>
+            </div>
+
+            <div class="calendar-section">
+                <div class="header-controls">
+                    <button onclick="changeMonth(-1)">&#10094; เดือนก่อนหน้า</button>
+                    <div class="month-label" id="monthDisplay"></div>
+                    <button onclick="changeMonth(1)">เดือนถัดไป &#10095;</button>
+                </div>
+
+                <div class="calendar-container">
+                    <div class="weekdays">
+                        <div>อา.</div><div>จ.</div><div>อ.</div><div>พ.</div><div>พฤ.</div><div>ศ.</div><div>ส.</div>
+                    </div>
+                    <div class="calendar" id="calendar"></div>
+                </div>
+            </div>
+
+            <!-- Right Sidebar Form -->
+            <div class="right-sidebar">
+                <div class="form-section" id="formSection" style="visibility: hidden; opacity: 0; transition: opacity 0.3s;">
+                <h2 id="formDateDisplay" style="color: #e9d5ff; margin-top:0; text-align: center;">จัดการวันลา</h2>
+                <div class="form-group">
+                    <label>ชื่อ-สกุล</label>
+                    <select id="leaveName">
+                        <!-- Options will be populated by JS -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>ประเภทการลา</label>
+                    <select id="leaveType">
+                        <option value="sick">ลาป่วย</option>
+                        <option value="personal">ลากิจ</option>
+                        <option value="vacation">ลาพักร้อน</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>รายละเอียด</label>
+                    <textarea id="leaveDesc" rows="3" placeholder="ระบุเหตุผล..."></textarea>
+                </div>
+                <div class="modal-actions">
+                    <!-- ปุ่มลบแบบเดิมซ่อนไว้ เพราะจะใช้ลบรายคนแทน -->
+                    <button type="button" class="btn-delete" id="deleteBtn" style="display:none;">ลบข้อมูล</button>
+                    <button type="button" onclick="saveLeave()">บันทึก</button>
+                </div>
+                <!-- พื้นที่แสดงรายการลาของวันที่เลือก -->
+                <div id="dayListContainer" style="margin-top:15px; padding-top:15px; border-top:1px solid #4b5563; display:none;"></div>
+            </div>
+                <div class="stats-section">
+                    <h3 style="color: #c084fc; border-bottom: 1px solid #333; padding-bottom: 5px; margin-top:0;">👥 วันลาคงเหลือ (ปี <span id="yearDisplay"></span>)</h3>
+                    <div id="personnelStats"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+    let nav = 0; // Track month offset
+    let clickedDate = null; // Currently clicked date string
+    let events = localStorage.getItem('leaves') ? JSON.parse(localStorage.getItem('leaves')) : {};
+
+    const calendar = document.getElementById('calendar');
+    const monthDisplay = document.getElementById('monthDisplay');
+    const formSection = document.getElementById('formSection');
+    const formDateDisplay = document.getElementById('formDateDisplay');
+    const leaveNameInput = document.getElementById('leaveName');
+    const leaveTypeInput = document.getElementById('leaveType');
+    const leaveDescInput = document.getElementById('leaveDesc');
+    const deleteBtn = document.getElementById('deleteBtn');
+    const summaryList = document.getElementById('summaryList');
+    const dayListContainer = document.getElementById('dayListContainer');
+
+    const monthNames = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน",
+                        "กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
+
+    // ===== Configuration: รายชื่อบุคลากร (สามารถเพิ่ม/ลบ ได้ที่นี่) =====
+    const personnel = [
+        "-- กรุณาเลือกชื่อ --",
+        "พ.อ. จัตุรัส ปัญญารัตน์",
+        "พ.อ. กวิศร์ สถิตสมบูรณ์",
+        "พ.อ. พศิน ศานติปุรณ์",
+        "พ.ท. สิทธิพลพัฒน์ ละแมนชัย",
+        "พ.ท.หญิง มัฌฑิกา สุขเกษม",
+        "พ.ท. จิตติ ไพฑูรย์",
+        "พ.ท.หญิง วณิชยา พันธ์ไพโรจน์",
+        "พ.ท. บันเทิง ปิ่นกุมภีร์",
+        "พ.ต. วาฑิต ภาษยะวรรณ์",
+        "พ.ต. ณัฏฐ ศรีชัยยงพานิช",
+        "พ.ต. วิโรจน์ ถมเพ็ชร",           
+        "ร.อ. เขตต์คณิต คงชนะ",
+        "ร.อ. นิธิกิตติ์ เชาว์นิธิวรางค์",
+        "ร.อ. มนตรี อินบุญส่ง",
+        "ร.อ. อำนาจ สุขทอง",
+        "ร.อ. อรรถพล อภิชาติโยธิน",
+        "ร.อ. อดุลย์เดช เสียงสอาด",
+        "ร.อ. ถิรวุฒิ กาพย์เดโช",
+        "ร.อ.หญิง วิมลสิริ โดดชัย",
+        "ร.ท. อัครชัย คงอิ่ม",
+        "ร.ท.หญิง ศศิธร พุฒซ้อน",
+        "ร.ต. ธนาวุฒิ สุดจิตต์สมโภชน์", 
+        "ร.ต. สุรพล อิ่มเอิบ", 
+        "ร.ต.หญิง สรัญญา สุดจิตต์", 
+        "จ.ส.อ.(พ) พิศิษฐ์ สุขอุดม",
+        "จ.ส.อ. กิตติพนธ์ ยอดใจดี",
+        "จ.ส.ท.หญิง ปภัสรินทร์ นพวิมลสิทธิ์",
+        "จ.ส.อ. สายชล สุคันธ์พงศ์",
+        "จ.ส.อ. ธนะกฤษฏิ์ ธนาวุฒิประสิทธิ์",
+        "จ.ส.ต. ฉัตรชัย ชัยวงศ์",
+        "ส.อ. ธนพล ทองยศ",
+        "ส.อ. อธิวัฒน์ เย็นใย",
+        "ส.อ. เนติลักษณ์ ปิ่นทอง",
+        "ส.อ. วีรวัฒน์ เสนารักษ์",
+        "ส.อ. ณัฐกฤต กองหล้า",
+        "ส.อ. ณัฐพงษ์ จันทร์สืบ",
+        "ส.อ. วชิระวุฒิ บุญชำ",
+        "ส.ต. อาร์ม สกประเสริฐ"
+    ];
+
+    // ===== Configuration: วันหยุดราชการ (เดือน-วันที่) =====
+    const holidays = {
+        "1-1": "วันขึ้นปีใหม่",
+        "4-6": "วันจักรี",
+        "4-13": "วันสงกรานต์",
+        "4-14": "วันสงกรานต์",
+        "4-15": "วันสงกรานต์",
+        "5-1": "วันแรงงาน",
+        "5-4": "วันฉัตรมงคล",
+        "6-3": "เฉลิมพระชนมพรรษาพระราชินี",
+        "7-28": "เฉลิมพระชนมพรรษา ร.10",
+        "8-12": "วันแม่แห่งชาติ",
+        "10-13": "วันนวมินทรมหาราช",
+        "10-23": "วันปิยมหาราช",
+        "12-5": "วันพ่อแห่งชาติ",
+        "12-10": "วันรัฐธรรมนูญ",
+        "12-31": "วันสิ้นปี"
+    };
+
+    // สร้างตัวเลือกรายชื่อใน Dropdown
+    personnel.forEach(name => {
+        const option = document.createElement('option');
+        option.value = name;
+        option.innerText = name;
+        leaveNameInput.appendChild(option);
+    });
+
+    function load() {
+        const dt = new Date();
+
+        if (nav !== 0) {
+            dt.setMonth(new Date().getMonth() + nav);
+        }
+
+        const day = dt.getDate();
+        const month = dt.getMonth();
+        const year = dt.getFullYear();
+        const buddhistYear = year + 543;
+
+        const firstDayOfMonth = new Date(year, month, 1);
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        
+        const dateString = firstDayOfMonth.toLocaleDateString('en-us', {
+            weekday: 'long',
+            year: 'numeric',
+            month: 'numeric',
+            day: 'numeric',
+        });
+        
+        // Determine padding days
+        const paddingDays = firstDayOfMonth.getDay();
+
+        monthDisplay.innerText = `${monthNames[month]} ${buddhistYear}`;
+        calendar.innerHTML = '';
+        summaryList.innerHTML = '';
+        renderPersonnelStats(); // อัพเดตข้อมูลใน Modal
+
+        // Render Padding
+        for(let i = 1; i <= paddingDays; i++) {
+            const daySquare = document.createElement('div');
+            daySquare.classList.add('day', 'empty');
+            calendar.appendChild(daySquare);
+        }
+
+        let monthEvents = [];
+
+        // Render Days
+        for(let i = 1; i <= daysInMonth; i++) {
+            const daySquare = document.createElement('div');
+            daySquare.classList.add('day');
+            
+            // Construct Date Key: YYYY-MM-DD (Use actual year)
+            const dateKey = `${year}-${String(month + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
+            
+            daySquare.innerHTML = `<div class="day-number">${i}</div>`;
+
+            // Highlight Selected Date
+            if (dateKey === clickedDate) {
+                daySquare.classList.add('selected');
+            }
+
+            // Check Weekend (Saturday=6, Sunday=0) -> ใส่กรอบสีแดง
+            const dayOfWeek = new Date(year, month, i).getDay();
+            if (dayOfWeek === 0 || dayOfWeek === 6) {
+                daySquare.classList.add('weekend');
+            }
+
+            // Check Holiday -> ใส่วันหยุดราชการ
+            const holidayKey = `${month + 1}-${i}`;
+            if (holidays[holidayKey]) {
+                const holidayDiv = document.createElement('div');
+                holidayDiv.classList.add('holiday-text');
+                holidayDiv.innerText = holidays[holidayKey];
+                daySquare.appendChild(holidayDiv);
+            }
+
+            // Highlight Today
+            const today = new Date();
+            if (i === today.getDate() && month === today.getMonth() && year === today.getFullYear()) {
+                daySquare.classList.add('today');
+            }
+
+            // Check for event
+            if (events[dateKey]) {
+                // Support multiple events (convert single object to array if needed)
+                const dayEvents = Array.isArray(events[dateKey]) ? events[dateKey] : [events[dateKey]];
+
+                dayEvents.forEach(evt => {
+                    const eventDiv = document.createElement('div');
+                    eventDiv.classList.add('leave-badge', `type-${evt.type}`);
+                    
+                    let typeText = "";
+                    if(evt.type === 'sick') typeText = "ลาป่วย";
+                    else if(evt.type === 'personal') typeText = "ลากิจ";
+                    else if(evt.type === 'vacation') typeText = "พักร้อน";
+                    
+                    // แสดงชื่อผู้ลา
+                    const name = evt.name || '';
+                    eventDiv.innerText = name && name !== "-- กรุณาเลือกชื่อ --" ? `${name} (${typeText})` : typeText;
+                    
+                    daySquare.appendChild(eventDiv);
+
+                    // Add to summary
+                    monthEvents.push({
+                        date: i, 
+                        ...evt, 
+                        typeText, 
+                        displayName: name && name !== "-- กรุณาเลือกชื่อ --" ? name : "ไม่ระบุชื่อ"
+                    });
+                });
+            }
+
+            daySquare.addEventListener('click', () => selectDate(dateKey));
+            calendar.appendChild(daySquare);
+        }
+
+        // Render Summary
+        if (monthEvents.length === 0) {
+            summaryList.innerHTML = '<li style="color: #aaa; justify-content:center;">ไม่มีการลาในเดือนนี้</li>';
+        } else {
+            // Sort by date
+            monthEvents.sort((a,b) => a.date - b.date);
+            
+            // Group by date (รวมรายการวันที่เดียวกัน)
+            const grouped = new Map();
+            monthEvents.forEach(e => {
+                if (!grouped.has(e.date)) grouped.set(e.date, []);
+                grouped.get(e.date).push(e);
+            });
+
+            grouped.forEach((evts, date) => {
+                const li = document.createElement('li');
+                li.style.display = 'block'; // เปลี่ยนการแสดงผลให้รองรับหลายบรรทัด
+                let html = `<div style="font-weight:bold; color:#e9d5ff; border-bottom:1px dashed rgba(255,255,255,0.2); margin-bottom:5px; padding-bottom:2px;">วันที่ ${date}</div>`;
+                evts.forEach(e => {
+                    html += `<div style="margin-bottom:8px; padding-left:10px;">
+                        <div>• <strong>${e.displayName}</strong> <span style="color:${getColor(e.type)}">(${e.typeText})</span></div>
+                        <div style="color:#ccc; font-size:0.9em; padding-left:12px;">${e.desc}</div>
+                    </div>`;
+                });
+                li.innerHTML = html;
+                summaryList.appendChild(li);
+            });
+        }
+    }
+
+    function renderPersonnelStats() {
+        const currentYear = new Date().getFullYear();
+        document.getElementById('yearDisplay').innerText = currentYear + 543;
+        const statsDiv = document.getElementById('personnelStats');
+        statsDiv.innerHTML = '';
+
+        const stats = {};
+        // เตรียมข้อมูลรายชื่อ
+        personnel.forEach(name => {
+            if (name.startsWith("--")) return;
+            stats[name] = { sick: 0, vacation: 0, personal: 0 };
+        });
+
+        // นับจำนวนวันลาของปีนี้
+        Object.keys(events).forEach(k => {
+            const [y, m, d] = k.split('-');
+            if (parseInt(y) === currentYear) {
+                // Support array
+                const dayEvents = Array.isArray(events[k]) ? events[k] : [events[k]];
+                dayEvents.forEach(e => {
+                    if (stats[e.name]) {
+                        if (e.type === 'sick') stats[e.name].sick++;
+                        if (e.type === 'vacation') stats[e.name].vacation++;
+                        if (e.type === 'personal') stats[e.name].personal++;
+                    }
+                });
+            }
+        });
+
+        // แสดงผล
+        Object.keys(stats).forEach(name => {
+            const s = stats[name];
+            const sickQuota = 30; // โควต้าลาป่วย (สมมติ)
+            const vacQuota = 10;  // โควต้าลาพักร้อน (สมมติ)
+
+            const sickUsedPercent = Math.min(100, (s.sick / sickQuota) * 100);
+            const vacUsedPercent = Math.min(100, (s.vacation / vacQuota) * 100);
+
+            const div = document.createElement('div');
+            div.className = 'stat-card';
+            div.innerHTML = `
+                <div class="stat-name">${name}</div>
+                <div class="stat-row">
+                    <div class="stat-row-header">
+                        <span>🤒 ลาป่วย</span>
+                        <span>${s.sick}/${sickQuota} (เหลือ ${Math.max(0, sickQuota - s.sick)})</span>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar progress-sick" style="width: ${sickUsedPercent}%"></div>
+                    </div>
+                </div>
+                <div class="stat-row">
+                    <div class="stat-row-header">
+                        <span>🏖️ พักร้อน</span>
+                        <span>${s.vacation}/${vacQuota} (เหลือ ${Math.max(0, vacQuota - s.vacation)})</span>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar progress-vacation" style="width: ${vacUsedPercent}%"></div>
+                    </div>
+                </div>
+                <div class="stat-row">
+                    <div class="stat-row-header"><span>🚗 ลากิจ</span><span>${s.personal} ครั้ง</span></div>
+                </div>
+            `;
+            statsDiv.appendChild(div);
+        });
+    }
+
+    function getColor(type) {
+        if(type === 'sick') return '#ef4444';
+        if(type === 'personal') return '#f59e0b';
+        return '#10b981';
+    }
+
+    function changeMonth(direction) {
+        nav += direction;
+        load();
+    }
+
+    function selectDate(date) {
+        clickedDate = date;
+        load(); // Re-render to show selection highlight
+
+        const [y, m, d] = date.split('-');
+        
+        // Convert to Thai Date for display
+        const thaiYear = parseInt(y) + 543;
+        const thaiDate = `${d} ${monthNames[parseInt(m)-1]} ${thaiYear}`;
+        
+        formDateDisplay.innerText = `จัดการวันลา: ${thaiDate}`;
+
+        // Reset form for adding new entry
+        leaveNameInput.value = personnel[0];
+        leaveTypeInput.value = 'sick';
+        leaveDescInput.value = '';
+        deleteBtn.style.display = 'none'; // Hide old delete button
+
+        // Render Existing Leaves List
+        dayListContainer.innerHTML = '<h4 style="margin:0 0 10px 0; color:#c084fc;">รายการลาในวันนี้</h4>';
+        dayListContainer.style.display = 'block';
+        
+        if (events[date]) {
+            const dayEvents = Array.isArray(events[date]) ? events[date] : [events[date]];
+            if(dayEvents.length === 0) dayListContainer.innerHTML += '<div style="color:#aaa; font-size:0.9rem;">- ไม่มีรายการ -</div>';
+            
+            dayEvents.forEach((evt, index) => {
+                const row = document.createElement('div');
+                row.className = 'leave-item-row';
+                row.innerHTML = `
+                    <div><strong>${evt.name}</strong> (${evt.type})</div>
+                    <button class="btn-mini-delete" onclick="deleteLeaveItem('${date}', ${index})">ลบ</button>
+                `;
+                dayListContainer.appendChild(row);
+            });
+        }
+
+        // Show form
+        formSection.style.visibility = 'visible';
+        formSection.style.opacity = '1';
+    }
+
+    function saveLeave() {
+        if (leaveDescInput.value.trim() === '') {
+            alert('กรุณากรอกรายละเอียด');
+            return;
+        }
+
+        // Init array if not exists
+        if (!events[clickedDate]) {
+            events[clickedDate] = [];
+        } else if (!Array.isArray(events[clickedDate])) {
+            events[clickedDate] = [events[clickedDate]]; // Migrate old data format
+        }
+
+        events[clickedDate].push({
+            name: leaveNameInput.value,
+            type: leaveTypeInput.value,
+            desc: leaveDescInput.value
+        });
+
+        localStorage.setItem('leaves', JSON.stringify(events));
+        selectDate(clickedDate); // Refresh sidebar list
+    }
+
+    // Changed from deleteLeave() to deleteLeaveItem(date, index)
+    window.deleteLeaveItem = function(date, index) {
+        if(confirm('ต้องการลบข้อมูลวันลานี้ใช่หรือไม่?')) {
+            let dayEvents = Array.isArray(events[date]) ? events[date] : [events[date]];
+            dayEvents.splice(index, 1);
+            
+            if (dayEvents.length === 0) {
+                delete events[date];
+            } else {
+                events[date] = dayEvents;
+            }
+            
+            localStorage.setItem('leaves', JSON.stringify(events));
+            selectDate(date); // Refresh UI
+        }
+    }
+
+    function deleteLeave() {
+         // Deprecated
+    }
+
+    // Init
+    load();
+
+</script>
+
+</body>
+</html>

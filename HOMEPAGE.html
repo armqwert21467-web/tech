@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Information Technology Division</title>
+    <style>
+        /* ===== Reset ===== */
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+        }
+        /* ===== Body ===== */
+        
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at top, #240046, #030014 70%);
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+        /* ===== Particle Canvas ===== */
+        
+        #particles {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+        }
+        /* ===== Container ===== */
+        
+        .container {
+            position: relative;
+            z-index: 2;
+            width: 90%;
+            max-width: 1000px;
+            padding: 50px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(18px);
+            border-radius: 22px;
+            border: 1px solid rgba(170, 90, 255, 0.35);
+            box-shadow: 0 0 60px rgba(170, 90, 255, 0.35), inset 0 0 30px rgba(170, 90, 255, 0.15);
+        }
+        /* ===== Logo ===== */
+        
+        .logo {
+            display: block;
+            margin: 0 auto 15px;
+            width: 90px;
+            filter: drop-shadow(0 0 12px #c77dff);
+        }
+        /* ===== Title ===== */
+        
+        h1 {
+            font-size: 2.6rem;
+            text-align: center;
+            color: #e6ccff;
+            text-shadow: 0 0 20px #9d4edd;
+            margin-bottom: 10px;
+        }
+        /* ===== Links ===== */
+        
+        a {
+            color: #ffffff;
+            text-decoration: none;
+            text-shadow: 0 0 8px #c77dff;
+        }
+        /* ===== Grid ===== */
+        
+        .features {
+            margin-top: 45px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 25px;
+        }
+        /* ===== Card ===== */
+        
+        .card {
+            position: relative;
+            padding: 26px;
+            border-radius: 16px;
+            background: rgba(128, 0, 255, 0.08);
+            border: 1px solid rgba(180, 120, 255, 0.35);
+            box-shadow: inset 0 0 20px rgba(180, 120, 255, 0.18), 0 0 25px rgba(180, 120, 255, 0.18);
+            transition: all .35s ease;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        
+        .card:hover {
+            transform: translateY(-10px) scale(1.03);
+            box-shadow: 0 0 35px rgba(199, 125, 255, 0.8), inset 0 0 25px rgba(199, 125, 255, 0.25);
+        }
+        
+        .card h3 {
+            text-align: center;
+            color: #f0d9ff;
+        }
+        /* ===== Ripple ===== */
+        
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            transform: scale(0);
+            background: rgba(255, 255, 255, 0.6);
+            animation: rippleAnim .6s linear;
+            pointer-events: none;
+        }
+        
+        @keyframes rippleAnim {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+        /* ===== Bottom link ===== */
+        
+        .center-link {
+            text-align: center;
+            margin-top: 45px;
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="particles"></canvas>
+    <!-- search -->
+    <div class="container">
+        <div>
+            <nav style="display:flex; justify-content:flex-end;">
+                <form>
+                    <input type="text" id="searchBox" onkeyup="searchFunction()" placeholder="search...">
+                </form>
+            </nav>
+        </div>
+        <!--โลโก้หน่วย-->
+        <img src="LOGO.png" class="logo" alt="logo">
+
+        <h1>กองเทคโนโลยีสารสนเทศ</h1>
+
+        <div class="features">
+
+            <div class="card ripple-btn">
+                <h3><a href="บก.กทส.ศทส.สส.html" target="_blank">บก.กทส.ศทส.สส.</a></h3>
+            </div>
+
+            <div class="card ripple-btn">
+                <h3><a href="แผนกแผนและวิเคราห์ระบบ.html" target="_blank">แผนกแผนและวิเคราห์ระบบ</a></h3>
+            </div>
+
+            <div class="card ripple-btn">
+                <h3><a href="แผนกข้อมูลสารสนเทศ.html" target="_blank">แผนกข้อมูลสารสนเทศ</a></h3>
+            </div>
+
+            <div class="card ripple-btn">
+                <h3><a href="แผนกปฏิบัติการ.html" target="_blank">แผนกปฏิบัติการ</a></h3>
+            </div>
+
+            <div class="card ripple-btn">
+                <h3><a href="แผนกพัฒนาระบบงาน.html" target="_blank">แผนกพัฒนาระบบงาน</a></h3>
+            </div>
+
+             <div class="card ripple-btn">
+                <h3><a href="หมายเลขความชำนาญการทางทหาร.html" target="_blank">หมายเลขความชำนาญการทางทหาร</a></h3>
+            </div>
+        </div>
+
+        <h3 class="center-link">
+            <a href="วันลา.html" target="_blank">วันลา</a>
+        </h3>
+
+    </div>
+
+    <script>
+        /* ===== Ripple Effect ===== */
+        document.querySelectorAll('.ripple-btn').forEach(button => {
+            button.addEventListener('click', function(e) {
+                const circle = document.createElement('span');
+                const diameter = Math.max(this.clientWidth, this.clientHeight);
+                const rect = this.getBoundingClientRect();
+
+                circle.style.width = circle.style.height = diameter + 'px';
+                circle.style.left = (e.clientX - rect.left - diameter / 2) + 'px';
+                circle.style.top = (e.clientY - rect.top - diameter / 2) + 'px';
+                circle.classList.add('ripple');
+
+                const old = this.querySelector('.ripple');
+                if (old) old.remove();
+
+                this.appendChild(circle);
+            });
+        });
+
+        /* ===== Search Function ===== */
+        function searchFunction() {
+            // Get input element and filter value
+            const input = document.getElementById('searchBox');
+            const filter = input.value.toUpperCase();
+
+            // Get all card elements within the features grid
+            const cards = document.querySelectorAll('.features .card');
+
+            // Loop through all cards, and hide those that don't match the search query
+            cards.forEach(card => {
+                const h3 = card.querySelector("h3");
+                if (h3) {
+                    const txtValue = h3.textContent || h3.innerText;
+                    if (txtValue.toUpperCase().indexOf(filter) > -1) {
+                        card.style.display = "";
+                    } else {
+                        card.style.display = "none";
+                    }
+                }
+            });
+        }
+
+        /* ===== Particle Background ===== */
+        const canvas = document.getElementById('particles');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        for (let i = 0; i < 80; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                r: Math.random() * 2 + 1,
+                d: Math.random() * 0.5 + 0.2
+            });
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = 'rgba(199,125,255,0.8)';
+
+            particles.forEach(p => {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fill();
+                p.y -= p.d;
+                if (p.y < 0) p.y = canvas.height;
+            });
+
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+
+</body>
+
+</html>
